@@ -1,0 +1,41 @@
+﻿# Secrets
+.env
+.env.*
+!.env.example
+**/.env
+auth.json
+**/auth.json
+
+# Codex private configuration
+.codex/
+**/.codex/
+
+# Paper PDFs and raw document cache
+*.pdf
+*.PDF
+论文原文缓存/
+paper-cache/
+
+# Personal research notes
+personal-notes/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.log
+~$*
+
+# Local backups
+*.backup
