@@ -278,4 +278,10 @@ MinerU 当前不是核心依赖；没有 MinerU 也不影响 Zotero、`zotero-cl
 
 ## License
 
-License information will be added before the first public release.
+Copyright © 2026 wanyuyu420. All rights reserved.
+
+This repository is publicly available for viewing, learning, and reference purposes only.
+
+No license is granted to copy, modify, redistribute, sublicense, sell, commercially use, or republish this project or substantial portions of it without prior permission from the author.
+
+If you would like to reuse this work in another project, publication, course, product, or commercial application, please contact the repository owner for permission.
