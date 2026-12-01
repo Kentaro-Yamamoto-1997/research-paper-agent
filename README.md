@@ -1,33 +1,12 @@
 # Research Paper Agent
 
-**Zotero + Codex/ChatGPT Work + Obsidian 的科研论文智能阅读与知识管理工作流**
+**Zotero + Codex / ChatGPT Work + Obsidian で研究論文を読み、知識を蓄積するワークフロー**
 
-Research Paper Agent 不是单纯的“PDF 摘要工具”，而是一套有状态的科研论文阅读工作流。它把论文定位、分阶段阅读、方法提炼、跨文献比较和研究选题连接起来，让每一步都能留下可追溯的结果。
+論文の特定、段階的な読解、手法の抽出、論文間の比較、研究テーマの選定をつなぎ、各段階の根拠を後からたどれるようにします。読解状態は Zotero に、分析と関心の記録は検索可能な Markdown ノートとして Obsidian Vault に蓄積します。
 
-核心链路是：
-
-`Zotero → zotero-cli → paper-reader → Obsidian`
-
-在 ChatGPT Work 或 Codex 中，Zotero 云端标签通过以下链路维护：
-
-`ChatGPT Work / Codex → zotero-work.ps1 → Zotero Cloud`
-
-## Features
-
-- Zotero 原文优先：优先读取 Zotero 中已有的 PDF、全文和元数据。
-- 快速筛读 `scan`：判断论文是否值得进入精读队列。
-- 深度精读 `deep-read`：结构化分析研究问题、数据、方法、结果和局限。
-- 方法拆解 `method`：提炼可复用的方法、数据处理和实验设计。
-- 跨文献综合 `synthesis`：比较多篇论文的主题、方法、发现和分歧。
-- 研究方向分析 `direction`：结合已有文献与兴趣反馈整理研究方向。
-- 一作选题孵化 `topic`：基于证据提出可行的候选研究问题。
-- Obsidian Markdown 自动沉淀，形成可检索的长期知识库。
-- Zotero 阅读状态自动回写，保持阅读进度与知识库同步。
-- ChatGPT Work Zotero bridge，统一处理凭证、UTF-8、云端读取和标签写入。
-- 中文科研工作流，同时保留 Zotero、Codex、Obsidian 等技术名词。
-- 明确区分论文事实、作者解释、综合判断和研究启发。
-
-## Workflow
+- 読解と保存の経路は `Zotero → zotero-cli → paper-reader → Obsidian` です。利用可能な Zotero の PDF、全文、書誌情報を優先します。
+- クラウドタグの操作経路は `ChatGPT Work / Codex → zotero-work.ps1 → Zotero Cloud` です。ラッパーは資格情報、UTF-8、クラウドの読み取りとタグ操作の入口を統一します。
+- 分析、質問、操作結果、エラーの説明は既定で日本語です。出力言語の明示指定に従い、論文タイトル、引用原文、書誌情報、技術名などは原表記を維持します。
 
 ```mermaid
 flowchart LR
@@ -47,37 +26,39 @@ flowchart LR
     T --> O
     W[ChatGPT Work / Codex] --> B[tools/zotero-work.ps1]
     B --> ZC[Zotero Cloud]
-    ZC -. 阅读状态标签 .-> S
-    ZC -. 阅读状态标签 .-> D
-    ZC -. 方法处理标签 .-> M
+    ZC -. 読解状態タグ .-> S
+    ZC -. 読解状態タグ .-> D
+    ZC -. 手法処理タグ .-> M
 ```
 
-`paper-reader` 根据任务进入 `scan`、`deep-read`、`method`、`synthesis`、`direction` 或 `topic`，分析结果输出到 Obsidian；`zotero-work.ps1` 负责将允许的工作流标签回写 Zotero。
+## 読解モード
 
-## Reading modes
+`paper-reader` は依頼に対応する参照プロンプトを一つ読みます。通常は `scan → deep-read → 必要に応じて method` と進みます。精読ノートが複数たまったら、依頼に応じて `synthesis → direction → topic` に進みます。
 
-| 模式 | 解决什么问题 | 什么时候使用 | 主要输出 |
-| --- | --- | --- | --- |
-| `scan` | 这篇论文是否值得投入精读时间？ | 刚发现论文或建立待筛读队列时 | 筛读判断、理由、研究问题、数据和方法概览 |
-| `deep-read` | 论文完整地做了什么、发现了什么？ | 论文进入精读队列后 | 结构化精读笔记、局限、兴趣反馈 |
-| `method` | 哪些方法和流程可以复用？ | 需要复现、比较或提炼技术路线时 | 方法卡片、数据处理与复现要点 |
-| `synthesis` | 多篇论文共同说明了什么？ | 已有多篇精读笔记后 | 跨文献比较、共识、分歧和研究空缺 |
-| `direction` | 我的研究兴趣适合哪些方向？ | 有综合结果和明确兴趣反馈后 | 优先方向、备选方向及依据 |
-| `topic` | 可以形成哪些一作研究问题？ | 方向分析完成且需要具体选题时 | 候选题目、数据、方法、贡献、风险和最小计划 |
+| モード | 入力と処理 | 主な出力 |
+| --- | --- | --- |
+| `scan` | 発見直後や選別待ちの論文について、書誌情報、要旨、必要箇所を確認 | 精読の要否、理由、問い、データと手法の概観 |
+| `deep-read` | 精読対象の論文を構造的に読解 | 問い、データ、手法、結果、限界、興味フィードバック |
+| `method` | 手法の再現、比較、技術的な流れの抽出を目的に関連節を読む | 手法カード、データ処理と再現の要点 |
+| `synthesis` | 複数の精読済み論文を比較 | 横断比較、共通見解、相違点、研究上の空白 |
+| `direction` | 横断分析と明示的な興味フィードバックを研究基盤と照合 | 優先方向、代替方向、根拠 |
+| `topic` | 方向分析後に根拠をもとに研究テーマを具体化 | 候補テーマ、データ、手法、貢献、リスク、最小限の研究計画 |
 
-## Zotero reading status
+[各モードの利用例と出力例](docs/examples.md)で、自然言語と明示的な Skill 指定の両方を確認できます。
 
-固定阅读状态标签为：
+## Zotero の読解状態
 
-- `状态-待筛读`
-- `状态-待精读`
-- `状态-已精读`
-- `状态-暂缓`
-- `状态-略过`
+| 保存済みタグ | 意味 |
+| --- | --- |
+| `状态-待筛读` | スクリーニング待ち |
+| `状态-待精读` | 精読待ち |
+| `状态-已精读` | 精読済み |
+| `状态-暂缓` | いったん保留 |
+| `状态-略过` | 見送り |
 
-同一篇论文只能有一个 `状态-*` 标签。工作流还可以使用 `处理-方法已拆`、`主题-*`、`方法-*` 和 `数据-*` 标签。完成方法卡片后增加 `处理-方法已拆`，并保留论文当前阅读状态；主题、方法和数据标签用于辅助检索与聚类。
+1本につき `状态-*` は一つです。手法カードを保存したら、現在の読解状態を維持して `处理-方法已拆` を追加します。検索や分類の補助には `主题-*`、`方法-*`、`数据-*` を使えます。
 
-用户可以使用 Zotero Saved Search 建立阅读看板：
+Zotero の Saved Search で読解待ちの一覧を作れます。既存の名前の例を以下に示します。
 
 ```text
 01｜待筛读
@@ -87,9 +68,9 @@ flowchart LR
 05｜略过
 ```
 
-这样可以按阅读状态观察论文队列，并在 `scan`、`deep-read` 和 `method` 完成后自动更新相应标签。
+スクリーニング待ちの論文は `scan` で精読待ち、保留、見送りに振り分けます。`deep-read` が完了し精読ノートを保存できたら精読済みに進みます。タグ書き込みは許可済みワークフロータグに限り、書き込み後は必ず Zotero Cloud から書誌情報を読み戻します。
 
-## Repository structure
+## 構成
 
 ```text
 research-paper-agent/
@@ -97,184 +78,83 @@ research-paper-agent/
 ├── AGENTS.example.md
 ├── .env.example
 ├── .gitignore
-├── skills/
-│   └── paper-reader/
-│       ├── SKILL.md
-│       ├── references/
-│       └── templates/
+├── skills/paper-reader/
+│   ├── SKILL.md
+│   ├── references/    モードごとの読解・分析指示
+│   └── templates/     精読ノートと興味フィードバック
 ├── tools/
 │   └── zotero-work.ps1
 ├── vault-template/
 └── docs/
 ```
 
-## Requirements
+## 導入
 
-- Windows
-- PowerShell
-- Zotero Desktop
-- `zotero-cli`
-- Codex CLI 或 ChatGPT Work
-- Obsidian（推荐，但 Markdown 本身也可以使用）
+Windows、PowerShell、Zotero Desktop、`zotero-cli` とその Skill、Codex CLI または ChatGPT Work が必要です。Obsidian は推奨です。普通の Markdown エディタでも保存済みノートを利用できます。ツールは固定バージョンを指定していません。
 
-项目不写死具体版本号，以便使用者按照当前环境安装兼容版本。
+1. 自分のリポジトリ URL を使ってクローンし、プロジェクトを開きます。
+2. `zotero-cli` と外部 Skill を用意します。CLI が PowerShell から呼べることを確認し、出力の解析には `--json` を使います。
+3. `.env.example` を参考に、ユーザーの `~/.codex/.env` に `ZOTERO_API_KEY` と `ZOTERO_LIBRARY_ID` を設定します。
+4. `AGENTS.example.md` を `AGENTS.md` にコピーし、保存先や出力の好みを設定します。
+5. `skills/paper-reader` をプロジェクトの `.agents/skills/paper-reader` に丸ごとコピーします。既存環境に応じてディレクトリリンクでも登録できます。
+6. `vault-template` を Vault の雛形として利用できます。利用前に保存先とバックアップ方法を確認します。
+7. 自分の Zotero ライブラリで確認済みの Item Key を使い、ブリッジによるクラウド書誌情報の読み取りを試します。
 
-## Quick start
+手順とコマンドは [インストールガイド](docs/installation.md)、エラーの確認方法は [トラブルシューティング](docs/troubleshooting.md) を参照してください。
 
-### 1. Clone repository
+## Obsidian への保存
 
-```powershell
-git clone <REPOSITORY_URL>
-cd research-paper-agent
-```
-
-### 2. 安装或准备 zotero-cli
-
-按照 `zotero-cli` 的安装说明完成安装，并确认命令可以在 PowerShell 中调用。需要解析输出时使用 `--json`。
-
-### 3. 配置 Zotero API
-
-将 Zotero 凭证放入用户自己的 `~/.codex/.env`：
-
-```dotenv
-ZOTERO_API_KEY=YOUR_ZOTERO_API_KEY
-ZOTERO_LIBRARY_ID=YOUR_ZOTERO_LIBRARY_ID
-```
-
-请使用自己的凭证替换占位符，绝不要把真实凭证提交到 Git。`.env` 文件应保持在本地，并遵守项目的 `.gitignore` 规则。
-
-### 4. 准备 Agent 配置
-
-将 `AGENTS.example.md` 复制成 `AGENTS.md`，再根据自己的工作流调整默认偏好和路径。
-
-```powershell
-Copy-Item .\AGENTS.example.md .\AGENTS.md
-```
-
-### 5. 准备 paper-reader Skill
-
-将 `skills/paper-reader` 复制或链接到 Codex Skill 目录：
-
-```powershell
-Copy-Item -Recurse .\skills\paper-reader .\.agents\skills\paper-reader
-```
-
-也可以根据本地 Skill 管理方式建立目录链接。
-
-### 6. 准备 Obsidian Vault
-
-根据需要将 `vault-template` 作为 Obsidian Vault 的基础目录，并在使用前确认保存位置和备份策略。
-
-### 7. 测试 Zotero bridge
-
-使用一个已经在自己 Zotero 库中核实的条目键测试云端 metadata 读取：
-
-```powershell
-powershell -ExecutionPolicy Bypass -File ".\tools\zotero-work.ps1" --json get metadata ITEM_KEY
-```
-
-脚本应读取本地 `.env` 中的凭证并调用 Zotero Cloud；请勿在终端输出或记录真实凭证。
-
-## Usage
-
-可以直接使用以下六个自然语言快捷命令：
-
-- `快速筛读《论文标题》`
-- `精读并保存这篇论文`
-- `拆解并保存这篇论文的方法`
-- `综合分析这些论文`
-- `分析我的研究方向`
-- `生成一作候选选题`
-
-典型状态流转如下：
-
-```text
-待筛读
-  → scan
-待精读
-  → deep-read
-已精读
-  → method / synthesis
-  → direction
-  → topic
-```
-
-具体的标签回写只修改允许的工作流标签；写入后必须再次读取 Zotero Cloud metadata 验证结果。
-
-## Obsidian output
-
-默认目录结构为：
+パスは指定 Vault からの相対パスです。以下は既存 Vault の互換性を維持するための名前です。
 
 ```text
 论文精读/
 ├── 单篇论文/
 ├── 方法卡片/
 └── 兴趣反馈/
-
 跨文献综合/
 研究方向/
 选题/
 ```
 
-单篇论文使用以下命名：
+単一論文ノートの名前は `発表年-日本語の短いタイトル.md`、興味フィードバックは `発表年-日本語の短いタイトル-興味フィードバック.md` です。手法カードには再利用する手法に基づいた日本語タイトルを付けます。Zotero Item Key はファイル名の先頭に付けず、「基本情報」に保存します。手法カードや横断分析は出典ノートへリンクします。研究方向やテーマ選定では、過去のノートと本人の回答を再利用します。
 
-```text
-年份-中文短标题.md
-```
+原版の設定例では興味フィードバックの保存先を `论文精读/单篇论文/` とし、Vault テンプレートには別途 `论文精读/兴趣反馈/` が用意されています。利用するディレクトリは `AGENTS.md` で確認してください。既存ノートとリンクの参照には実際のファイル名を使います。
 
-Zotero Item Key 放在 Markdown 正文的“基本信息”中，用于精确追溯来源，不作为文件名前缀。方法卡片使用可复用的方法主题作为中文标题；兴趣反馈使用 `年份-中文短标题-兴趣反馈.md`。
+## ChatGPT Work の Zotero ブリッジ
 
-## ChatGPT Work bridge
+ChatGPT Work はローカルシェルの環境変数を直接引き継げない場合があります。`tools/zotero-work.ps1` は `~/.codex/.env` から資格情報を読み込み、一時的に UTF-8 とクラウドモードを設定して `zotero-cli` を呼びます。API キーは端末に出力しません。タグ更新後は同じ経路でクラウド書誌情報を再取得し、新状態、旧状態の削除、状態タグが一つであることを確認します。
 
-`tools/zotero-work.ps1` 用于处理 ChatGPT Work 任务与本地 Zotero 环境之间的边界。ChatGPT Work 可能无法直接继承本地 shell 的 Zotero 环境变量，因此脚本从用户自己的 `~/.codex/.env` 加载 Zotero 凭证，设置临时 UTF-8 环境和云端访问模式，再调用 `zotero-cli`。
+## 研究上の信頼性
 
-统一调用链是：
+- 論文にない情報、実験結果、ユーザーの回答は捏造しません。記述がなければ「論文に記載なし」とします。
+- 論文の事実、著者の解釈、総合判断、研究への示唆を区別します。
+- 統計的な関連を因果関係として扱いません。
+- 「誰も研究していない」と軽々しく述べません。新規性は既存文献を追加確認します。
+- AI の利用自体を目的に機械学習や深層学習を加えません。
+- `direction` と `topic` は既読文献と明示的な興味を根拠とします。
+- 不確かな情報では根拠の範囲を明示し、仮説を結果として扱いません。
 
-```text
-Work
-  → .\tools\zotero-work.ps1
-  → Zotero Cloud
-```
+## PDF 解析
 
-脚本不会把 API Key 输出到终端。标签写入后，脚本调用链还必须再次读取云端 metadata，确认新状态已写入、旧状态已移除且同一论文没有多个 `状态-*` 标签。
+既定では Zotero の PDF と `zotero-cli` を使います。複雑な段組み、表・数式の抽出精度、抽出失敗、同じ PDF の反復利用に対応する将来の選択肢として MinerU による Markdown キャッシュが挙げられています。現在の基本ワークフローに MinerU は不要です。
 
-## Research reliability
+## データ保護
 
-- 不编造论文没有写的内容、实验结果或用户反馈。
-- 论文未说明的信息写“论文未说明”。
-- 区分论文事实、作者解释、综合判断和研究启发。
-- 统计相关不自动等同于因果关系。
-- 不轻易声称“无人研究”；新颖性需要基于已有文献进一步核查。
-- 不为了使用 AI 而强行加入机器学习或深度学习。
-- `direction` 和 `topic` 必须建立在已有文献和明确兴趣证据上。
-- 对不确定内容明确标注证据范围，不把研究假设写成已经得到的结果。
+`.env`、`auth.json`、API キー、Zotero ライブラリの非公開情報、著作権に制約のある PDF、個人の Obsidian ノートをコミットしないでください。`.gitignore` の除外設定に加え、コミット前に `git status` とステージ済みのファイルを確認し、ローカル設定、資格情報、私的なパスや研究資料が含まれていないことを確認します。
 
-## Optional PDF parsing
+## 原版との差分
 
-当前默认使用 Zotero PDF + `zotero-cli`。对于双栏复杂 PDF、表格或公式解析较差、PDF 抽取失败，或者需要重复读取同一篇论文的情况，未来可以接入 MinerU，将 PDF 一次转换为 Markdown 缓存。
+日本語版では表示と既定出力の言語を日本語にし、新規ノートに日本語の短いファイル名を使います。Codex が読み込める YAML フロントマターに修正し、元の Skill 登録方法を補足しました。英語のモード名、設定キー、Zotero のタグ、Vault ディレクトリ、キャッシュ除外パターンの値は既存データとの互換性のため原表記を使います。
 
-MinerU 当前不是核心依赖；没有 MinerU 也不影响 Zotero、`zotero-cli` 和 `paper-reader` 的基本工作流。
+Zotero と Obsidian の連携は Item Key、Markdown ノートの参照、読解状態タグで構成されます。Obsidian ノートへのリンクを Zotero 側へ書き戻す機能、双方向同期、専用の履歴データベース、Saved Search の自動作成は原版でも未実装です。
 
-## Security
+## 今後の計画（原版）
 
-绝对不要提交以下内容：
-
-- `.env`
-- `auth.json`
-- API Keys
-- Zotero Library 私密信息
-- 有版权限制的论文 PDF
-- 私人 Obsidian 笔记
-
-仓库已通过 `.gitignore` 默认排除这些内容。提交前仍应检查 `git status` 和待提交文件，避免将本地配置、凭证、私人路径或研究材料带入公开仓库。
-
-## Roadmap
-
-- MinerU PDF → Markdown 缓存层
-- 更自动化的 Zotero Saved Search / Collection 初始化
-- 跨平台脚本支持
-- LLMWiki 等知识导航能力
-- 更完善的安装脚本
+- MinerU による PDF → Markdown キャッシュ
+- Zotero Saved Search / Collection の初期設定の自動化
+- スクリプトのクロスプラットフォーム対応
+- LLMWiki などによる知識のナビゲーション
+- インストールスクリプトの拡充
 
 ## License
 

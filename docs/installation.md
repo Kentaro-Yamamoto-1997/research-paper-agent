@@ -1,166 +1,91 @@
-# Installation
+# インストール
 
-本文说明如何在 Windows 环境中准备 Research Paper Agent。默认使用中文说明，命令和技术名称保持英文。
+Windows で Research Paper Agent を導入します。説明は日本語、コマンドと技術名は原表記です。
 
-## 1. 环境要求
+## 1. 環境要件
 
-需要准备以下环境：
+Windows、PowerShell、Zotero Desktop、`zotero-cli`、Codex CLI または ChatGPT Work を用意します。Obsidian は推奨で、Markdown ファイルは直接利用することもできます。固定バージョンの指定はありません。OS と各ツールの公式手順に従って互換性のある環境を用意してください。
 
-- Windows
-- PowerShell
-- Zotero Desktop
-- `zotero-cli`
-- Codex CLI 或 ChatGPT Work
-- Obsidian（推荐但非强制，Markdown 文件也可以直接使用）
-
-项目不要求固定版本号。请根据当前系统和工具的官方安装方式准备兼容环境。
-
-## 2. 克隆项目
-
-使用你自己的仓库地址克隆项目：
+## 2. リポジトリのクローン
 
 ```powershell
 git clone <YOUR_REPOSITORY_URL>
 cd research-paper-agent
 ```
 
-不要将私人配置、凭证或研究资料放入仓库目录后提交。
+個人設定、資格情報、研究資料をコミットに含めないでください。
 
-## 3. 配置 Zotero
+## 3. Zotero の設定
 
-准备 Zotero API 凭证：
-
-```text
-ZOTERO_API_KEY
-ZOTERO_LIBRARY_ID
-```
-
-推荐将它们放在用户自己的 `~/.codex/.env` 中：
+ユーザー自身の `~/.codex/.env` に以下の項目を設定します。
 
 ```dotenv
 ZOTERO_API_KEY=YOUR_ZOTERO_API_KEY
 ZOTERO_LIBRARY_ID=YOUR_ZOTERO_LIBRARY_ID
 ```
 
-示例中的值只是占位符，请替换为你自己的凭证。不要提交真实 `.env`，不要把 API Key 写进 `AGENTS.md`，也不要把 API Key 提交到 GitHub。
+値は自分の資格情報に置き換えます。実際の `.env` をコミットせず、API キーは `AGENTS.md` や GitHub に書かないでください。
 
-## 4. 配置 AGENTS.md
-
-将 `AGENTS.example.md` 复制为 `AGENTS.md`：
+## 4. AGENTS.md の設定
 
 ```powershell
 Copy-Item ".\AGENTS.example.md" ".\AGENTS.md"
 ```
 
-然后可以按自己的需要修改：
+既定言語、Obsidian ディレクトリ、タグ規則、出力の好みを必要に応じて調整します。Zotero の資料を優先する規則、タグ更新後の検証、原本の書誌情報を保護する規則は維持します。すでに `AGENTS.md` がある場合は内容を照合し、必要な項目を反映してください。
 
-- 默认语言
-- Obsidian 目录
-- 标签规则
-- 输出偏好
-
-请保留 Zotero 来源优先、标签验证和原始元数据保护等核心规则。
-
-## 5. 安装 paper-reader Skill
-
-将 `skills\paper-reader` 复制到 `.agents\skills\paper-reader`：
+## 5. paper-reader Skill の登録
 
 ```powershell
 New-Item -ItemType Directory -Path ".\.agents\skills" -Force
-Copy-Item ".\skills\paper-reader" ".\.agents\skills\paper-reader" -Recurse -Force
+Copy-Item ".\skills\paper-reader" ".\.agents\skills\paper-reader" -Recurse
 ```
 
-复制后应能看到 `.agents\skills\paper-reader\SKILL.md` 及其 `references`、`templates` 目录。
+初回登録用の例です。コピー後、`.agents/skills/paper-reader/SKILL.md` と同階層に `references/` と `templates/` があることを確認します。登録済みの場合は既存の設定を確認し、配下の対応するファイルを更新してください。
 
-## 6. Zotero CLI Skill
+Codex CLI / IDE では `$` から `paper-reader` を選ぶか、`/skills` から選びます。日本語の自然言語でも依頼できます。ChatGPT Work では Skill が利用できる環境で `@` から選択します。検出されない場合は配置を確認し、必要に応じて再起動します。[OpenAI の Skill ガイド](https://learn.chatgpt.com/docs/build-skills)
 
-本项目依赖 `zotero-cli` 与对应 Skill。请根据 `zotero-cli` 自身的安装方式完成安装，不要直接套用未经确认的安装命令。
+## 6. Zotero CLI と外部 Skill
 
-安装完成后，应确认以下命令能够正常运行：
+`zotero-cli` とその外部 Skill の配布元が案内する手順でインストールします。確認していないインストールコマンドを流用しないでください。設定例は Skill を `.agents/skills/zotero-cli/SKILL.md` から参照します。
 
 ```powershell
 zotero-cli --help
 zotero-cli search "<keyword>" --limit 20
 ```
 
-如果搜索命令需要认证或配置，请先按照 `zotero-cli` 的说明完成配置，再继续后续步骤。
+認証や設定が必要なら `zotero-cli` 自身の説明に従って設定します。
 
-## 7. 配置 Obsidian
+## 7. Obsidian の設定
 
-可以将 `vault-template` 作为 Obsidian Vault 的目录模板，或将其中的目录复制到已有 Vault。
+`vault-template` を Vault の雛形とするか、中のディレクトリを既存 Vault に追加します。Vault を開く際は保存先を明示します。既定のルート直下は `论文精读/`、`跨文献综合/`、`研究方向/`、`选题/` です。精読ディレクトリには単一論文、手法カード、興味フィードバック用の場所があります。興味フィードバックの保存先は [README](../README.md#obsidian-への保存) の記載を確認し、使用する `AGENTS.md` で指定してください。普通の Markdown エディタでもファイルを開けます。
 
-默认目录包括：
+## 8. Zotero Work ブリッジの読み取り確認
 
-```text
-论文精读/
-跨文献综合/
-研究方向/
-选题/
-```
-
-其中，论文精读目录还可以保存单篇论文、方法卡片和兴趣反馈。Obsidian 不是强制依赖，普通 Markdown 编辑器也可以打开这些文件。
-
-## 8. 测试 Zotero Work Bridge
-
-`tools/zotero-work.ps1` 用于 ChatGPT Work 环境访问 Zotero Cloud。使用一个在自己 Zotero 库中实际存在的条目 Key 进行只读测试：
+ChatGPT Work 用のブリッジは、ユーザーの資格情報を読み込んで Zotero Cloud にアクセスします。自分のライブラリの確認済み Item Key を使って読み取りだけを試します。
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File ".\tools\zotero-work.ps1" --json get metadata ITEM_KEY
 ```
 
-请将 `ITEM_KEY` 替换为你自己的 Zotero 条目 Key。不要将真实 Item Key 写入公开文档、示例或提交记录。
+`ITEM_KEY` を実際のキーに置き換えます。実際の Item Key を公開文書、例、コミットに含めないでください。スクリプトは API キーを端末に出力しません。
 
-脚本负责读取用户自己的凭证并调用 Zotero Cloud，不应把 API Key 输出到终端。
-
-## 9. 测试论文检索
-
-使用标题中的关键词进行检索：
+## 9. 論文検索の確認
 
 ```powershell
 zotero-cli search "<paper title keywords>" --limit 20
 ```
 
-确认以下三点：
+目的の論文を見つけ、Item Key を取得し、書誌情報を読めることを確認します。見つからなければ短いタイトル断片、主要な名詞、著者情報などを試します。既存の Zotero 添付をすぐに再ダウンロードしないでください。
 
-- 可以找到目标论文。
-- 可以获得对应的 Item Key。
-- 可以读取该条目的 metadata。
+## 10. 利用開始
 
-如果没有找到论文，先尝试更短的标题片段、核心名词或作者信息，不要立即重复下载已有 Zotero 附件。
+[6モードの利用例と出力例](examples.md)を参照してください。典型的な流れは、スクリーニング待ち → `scan` → 精読待ち → `deep-read` → 精読済み → `method` / `synthesis` → `direction` → `topic` です。
 
-## 10. 开始使用
+## 11. よくある問題
 
-准备完成后，可以使用以下自然语言命令：
+Zotero 検索、ChatGPT Work の環境変数、タグの文字化け、PDF の解析失敗は [トラブルシューティング](troubleshooting.md) を参照してください。実際のコマンド、エラー、利用モードを控え、資格情報をログに出さないでください。
 
-- `快速筛读《论文标题》`
-- `精读并保存这篇论文`
-- `拆解并保存这篇论文的方法`
-- `综合分析这些论文`
-- `分析我的研究方向`
-- `生成一作候选选题`
+## 12. データ保護
 
-典型流程是：待筛读 → `scan` → 待精读 → `deep-read` → 已精读 → `method` / `synthesis` → `direction` → `topic`。
-
-## 11. 常见问题
-
-以下问题的详细排查说明后续见 [`docs/troubleshooting.md`](troubleshooting.md)：
-
-- Zotero 搜不到论文
-- ChatGPT Work 读取不到 Zotero 环境变量
-- 中文标签乱码
-- PDF 解析失败
-
-遇到问题时，请先保留实际命令、错误信息和当前工作模式，避免在日志中暴露凭证。
-
-## 12. 安全提醒
-
-绝对不要提交以下内容：
-
-- `.env`
-- `auth.json`
-- API Key
-- Zotero Library 私密信息
-- 版权受限 PDF
-- 私人 Obsidian 笔记
-
-提交前请检查待提交文件，确认其中没有凭证、用户名、私人路径、真实 Zotero Item Key 或个人论文资料。
+`.env`、`auth.json`、API キー、非公開の Zotero ライブラリ情報、著作権に制約のある PDF、個人の Obsidian ノートをコミットしないでください。コミット前にステージ済みのファイルを調べ、資格情報、ユーザー名、私的なパス、実際の Item Key、個人の論文資料が含まれていないことを確認してください。

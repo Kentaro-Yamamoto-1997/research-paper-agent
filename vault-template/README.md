@@ -1,3 +1,3 @@
-# Obsidian Vault 模板
+# Obsidian Vault テンプレート
 
-这是 Obsidian Vault 的推荐目录模板。用户可以将整个 `vault-template` 复制到自己的 Obsidian Vault；`paper-reader` 默认会把不同类型的结果保存到对应目录。
+Obsidian Vault の推奨ディレクトリ構成です。`vault-template` 一式を自身の Vault にコピーできます。`paper-reader` は結果の種類に応じて既定のディレクトリに保存します。
