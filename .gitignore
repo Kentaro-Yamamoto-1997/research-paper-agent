@@ -13,6 +13,8 @@ auth.json
 # Paper PDFs and raw document cache
 *.pdf
 *.PDF
+論文原文キャッシュ/
+# 旧版の論文キャッシュも引き続き Git から除外
 论文原文缓存/
 paper-cache/
 
