@@ -1,4 +1,4 @@
-﻿# Secrets
+# Secrets
 .env
 .env.*
 !.env.example
@@ -41,3 +41,9 @@ Thumbs.db
 
 # Local backups
 *.backup
+
+# 個人設定とプロジェクト専用ランタイム
+/AGENTS.md
+/.agents/skills/paper-reader
+/.agents/skills/zotero-cli/
+/.paper-reader-runtime/

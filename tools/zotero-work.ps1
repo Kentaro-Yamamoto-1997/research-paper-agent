@@ -1,4 +1,4 @@
-﻿param(
+param(
     [Parameter(ValueFromRemainingArguments = $true)]
     [string[]]$CliArgs
 )
@@ -43,4 +43,10 @@ $env:PYTHONIOENCODING = "utf-8"
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new()
 $OutputEncoding = [System.Text.UTF8Encoding]::new()
 
-& zotero-cli @CliArgs
+$projectCli = Join-Path $PSScriptRoot "..\.paper-reader-runtime\Scripts\zotero-cli.exe"
+if (Test-Path -LiteralPath $projectCli -PathType Leaf) {
+    & $projectCli @CliArgs
+} else {
+    & zotero-cli @CliArgs
+}
+exit $LASTEXITCODE

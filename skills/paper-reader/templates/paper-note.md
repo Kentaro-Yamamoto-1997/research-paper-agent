@@ -8,6 +8,7 @@
 - 掲載誌：
 - DOI：
 - Zotero Item Key：
+- Zotero リンク：
 - 読解日：
 
 ## 1〜2文で要点をつかむ

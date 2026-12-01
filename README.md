@@ -100,6 +100,8 @@ Windows、PowerShell、Zotero Desktop、`zotero-cli` とその Skill、Codex CLI
 6. `vault-template` を Vault の雛形として利用できます。利用前に保存先とバックアップ方法を確認します。
 7. 自分の Zotero ライブラリで確認済みの Item Key を使い、ブリッジによるクラウド書誌情報の読み取りを試します。
 
+日常の起動とローカル Zotero 連携は [個人利用マニュアル](docs/personal-use.md) を参照してください。
+
 手順とコマンドは [インストールガイド](docs/installation.md)、エラーの確認方法は [トラブルシューティング](docs/troubleshooting.md) を参照してください。
 
 ## Obsidian への保存
