@@ -9,7 +9,7 @@ Set-Location "$env:USERPROFILE\Documents\research-paper-agent"
 codex
 ```
 
-個人設定はルートの `AGENTS.md` にあります。研究分野、読者レベル、Vault、フィードバックの保存先を変えるときはこのファイルを編集し、新しい Codex チャットを開きます。日本語を既定とし、学部〜修士初期を想定して、専門用語は必要に応じて英語も併記します。
+個人設定はルートの `AGENTS.md` にあります。研究分野、読者レベル、Vault、フィードバックの保存先を変えるときはこのファイルを編集し、新しい Codex チャットを開きます。
 
 ## Zotero に登録してから読む
 
@@ -40,7 +40,7 @@ $cli = '.\.paper-reader-runtime\Scripts\zotero-cli.exe'
 | モード | Codex への依頼 |
 | --- | --- |
 | scan | `$paper-reader Zotero の「論文タイトル」をスクリーニングして。` |
-| deep-read | `$paper-reader この論文を精読して保存して。式 (4) の変数と意味を基礎から説明して。` |
+| deep-read | [図を使った精読の依頼と出力例](examples.md#deep-read) |
 | method | `$paper-reader この論文の光学モデルと復元器を分析して、再利用可能な部分を手法カードに保存して。` |
 | synthesis | `$paper-reader この2本の精読ノートを使い、光学モデルと復元の評価条件を横断比較して。` |
 | direction | `$paper-reader 既読論文と私のフィードバックから、研究方向を分析して。` |
